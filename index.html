@@ -1,0 +1,1972 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Garage Inventory</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel-alt: #f8fafc;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --blue: #2563eb;
+    --blue-hover: #1d4ed8;
+    --blue-soft: #dceafe;
+    --blue-border: #3b82f6;
+    --green: #16a34a;
+    --green-soft: #dcfce7;
+    --green-border: #22c55e;
+    --amber-soft: #fef3c7;
+    --amber-ink: #92400e;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --header-bg: #0f172a;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  header {
+    background: var(--header-bg);
+    color: #fff;
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+  }
+  .header-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .brand small {
+    color: #94a3b8;
+    font-size: 12.5px;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Buttons */
+  button, .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 13px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    white-space: nowrap;
+  }
+  button:hover { background: #f8fafc; border-color: #94a3b8; }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+  button.primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
+  button.ghost-dark {
+    background: #1e293b;
+    color: #f1f5f9;
+    border-color: #334155;
+  }
+  button.ghost-dark:hover { background: #334155; border-color: #475569; }
+  button.danger {
+    color: var(--red);
+    border-color: #fecaca;
+    background: #fef2f2;
+  }
+  button.danger:hover { background: var(--red-soft); border-color: #fca5a5; }
+  button.danger-solid {
+    background: var(--red);
+    color: #fff;
+    border-color: var(--red);
+  }
+  button.danger-solid:hover { background: #b91c1c; }
+  button.sm { padding: 6px 10px; font-size: 12.5px; }
+
+  /* Tabs */
+  nav.tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 5px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+    max-width: 100%;
+  }
+  nav.tabs .tab {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  nav.tabs .tab:hover { background: #f1f5f9; color: var(--ink); }
+  nav.tabs .tab.active {
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+  }
+
+  /* Panels & Stats */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+  .muted { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stat strong {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .stat span { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+
+  /* Dashboard Layout */
+  .dashboard-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* Floorplan Toolbar */
+  .fp-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: var(--panel-alt);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .checkbox-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: #fff;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+  }
+  .checkbox-pill input { width: auto; margin: 0; accent-color: var(--blue); }
+  .edit-hint {
+    font-size: 12px;
+    color: #1e40af;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+  }
+
+  /* 2D Room Floorplan (4 x 10 m -> 2:5 aspect ratio) */
+  .room-outer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 24px;
+    padding-bottom: 6px;
+  }
+  .room {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 2 / 5;
+    border: 4px solid #475569;
+    border-radius: 10px;
+    background-color: #f8fafc;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+    background-size: 25% 10%;
+    box-shadow: inset 0 2px 8px rgba(15, 23, 42, 0.06);
+    overflow: visible;
+    user-select: none;
+  }
+  .room.edit-mode {
+    background-color: #f0f7ff;
+    border-color: var(--blue);
+    background-image:
+      linear-gradient(to right, rgba(37, 99, 235, 0.28) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(37, 99, 235, 0.28) 1px, transparent 1px),
+      linear-gradient(to right, rgba(37, 99, 235, 0.10) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(37, 99, 235, 0.10) 1px, transparent 1px);
+    background-size: 12.5% 5%, 12.5% 5%, 2.5% 1%, 2.5% 1%;
+  }
+  .wall-label-top {
+    position: absolute;
+    top: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .wall-label-bottom {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 99px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .center-zone {
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    top: 18%;
+    bottom: 14%;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    color: #64748b;
+    font-size: 12px;
+    pointer-events: none;
+  }
+  .center-zone strong { color: #475569; font-size: 12.5px; margin-bottom: 4px; }
+  .shelves-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .shelf-el {
+    position: absolute;
+    border: 2px solid var(--blue-border);
+    background: var(--blue-soft);
+    color: #1e3a8a;
+    border-radius: 6px;
+    padding: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: none;
+    transition: box-shadow 0.15s ease, transform 0.12s ease, background-color 0.15s ease;
+  }
+  .shelf-el.green {
+    background: var(--green-soft);
+    border-color: var(--green-border);
+    color: #14532d;
+  }
+  .shelf-el:hover { z-index: 10; filter: brightness(0.97); }
+  .shelf-el.selected {
+    outline: 3px solid var(--blue);
+    outline-offset: 1px;
+    z-index: 12;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+  }
+  .room.edit-mode .shelf-el { cursor: grab; }
+  .shelf-el.dragging {
+    cursor: grabbing !important;
+    transition: none !important;
+    z-index: 30 !important;
+    opacity: 0.92;
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.3);
+  }
+  .shelf-el b { font-size: 11.5px; font-weight: 800; line-height: 1.05; }
+  .shelf-el span { font-size: 8.5px; line-height: 1.15; opacity: 0.9; }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; border: 2px solid; display: inline-block; }
+  .swatch.blue { background: var(--blue-soft); border-color: var(--blue-border); }
+  .swatch.green { background: var(--green-soft); border-color: var(--green-border); }
+
+  /* Lists & Entries */
+  .entry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .entry:last-child { border-bottom: 0; }
+  .entry-main { flex: 1; min-width: 0; }
+  .entry-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .item-card {
+    background: var(--panel-alt);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .item-card-foot {
+    display: flex;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .item-card-foot button { flex: 1; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .pill.gray { background: #f1f5f9; color: #334155; border-color: #e2e8f0; font-family: inherit; }
+  .pill.amber { background: var(--amber-soft); color: var(--amber-ink); border-color: #fde68a; }
+  .pill.green { background: var(--green-soft); color: #166534; border-color: #bbf7d0; }
+
+  .thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: #e2e8f0;
+    flex-shrink: 0;
+  }
+
+  /* Forms */
+  label.field {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    margin: 0 0 5px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  input[readonly] { background: #f1f5f9; color: #475569; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .full { grid-column: 1 / -1; }
+  .search-bar {
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .search-bar input { padding-right: 36px; }
+  .search-clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 4px 8px;
+    font-size: 16px;
+  }
+
+  /* Modals */
+  dialog {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 0;
+    max-width: 560px;
+    width: calc(100% - 24px);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    background: #fff;
+    color: var(--ink);
+  }
+  dialog::backdrop {
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+  }
+  .dlg-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel-alt);
+  }
+  .dlg-head h2 { font-size: 17px; }
+  .dlg-body { padding: 18px; max-height: 70vh; overflow-y: auto; }
+  .dlg-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--line);
+    background: var(--panel-alt);
+  }
+
+  /* Toast notifications */
+  #toastContainer {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 340px;
+    width: calc(100% - 32px);
+    pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #fff;
+    background: #0f172a;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { background: #15803d; }
+  .toast.error { background: #b91c1c; }
+
+  .save-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--green-soft);
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .save-badge.visible { opacity: 1; }
+
+  .drive-status { color:#cbd5e1; font-size:12px; font-weight:600; padding:4px 8px; border:1px solid #334155; border-radius:8px; }
+  .drive-status.online { color:#bbf7d0; border-color:#166534; }
+  .drive-status.pending { color:#fde68a; border-color:#92400e; }
+  .drive-status.error { color:#fecaca; border-color:#991b1b; }
+  .storage-warning {
+    font-size: 12.5px;
+    color: var(--amber-ink);
+    background: var(--amber-soft);
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-bottom: 14px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  footer {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 16px 20px 28px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .dashboard-layout { grid-template-columns: 1fr; }
+    .room { max-width: 360px; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 14px; }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .form-grid { grid-template-columns: 1fr; }
+    .room { max-width: 320px; }
+    .entry { flex-wrap: wrap; }
+  }
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Garage Inventory</h1>
+        <small>Inventario visuale delle tue scaffalature</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="driveStatus" class="drive-status" role="status">Drive: non collegato</span>
+      <button type="button" class="ghost-dark" id="driveConnectBtn">Collega Google Drive</button>
+      <button type="button" class="ghost-dark" id="driveSyncBtn">Sincronizza</button>
+      <button type="button" class="ghost-dark" id="exportBtn">Esporta backup</button>
+      <button type="button" class="primary" id="importBtn">Importa backup</button>
+      <input id="importFile" type="file" accept="application/json" class="hidden">
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="storageWarning" class="storage-warning hidden" role="status">
+    Il salvataggio automatico nel browser (<code>localStorage</code>) non è disponibile in questa anteprima. Usa <strong>Esporta backup</strong> per salvare le modifiche su file JSON.
+  </div>
+  <nav class="tabs" aria-label="Sezioni">
+    <button type="button" class="tab active" data-tab="dashboard">Dashboard</button>
+    <button type="button" class="tab" data-tab="shelves">Scaffalature</button>
+    <button type="button" class="tab" data-tab="inventory">Inventario</button>
+    <button type="button" class="tab" data-tab="boxes">Cassette e contenitori</button>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard">
+    <div class="stats-grid">
+      <div class="stat"><strong id="statShelves">4</strong><span>Scaffalature</span></div>
+      <div class="stat"><strong id="statLevels">18</strong><span>Ripiani</span></div>
+      <div class="stat"><strong id="statItems">0</strong><span>Oggetti</span></div>
+      <div class="stat"><strong id="statContainers">0</strong><span>Cassette / contenitori</span></div>
+    </div>
+
+    <div class="dashboard-layout">
+      <!-- Planimetria 2D -->
+      <div class="panel">
+        <div class="panel-header" style="margin-bottom:10px;padding-bottom:10px;">
+          <div>
+            <h2>Planimetria 2D · 4 × 10 m</h2>
+            <p class="muted">Scala reale 4:10. Seleziona uno scaffale per vederne i ripiani.</p>
+          </div>
+        </div>
+
+        <div class="fp-toolbar">
+          <button type="button" id="toggleEditBtn" class="sm">Modifica disposizione</button>
+          <label class="checkbox-pill hidden" id="snapLabel">
+            <input type="checkbox" id="snapToggle" checked>
+            <span>Snap 10 cm</span>
+          </label>
+          <button type="button" id="rotateBtn" class="sm hidden">Ruota 90°</button>
+          <button type="button" id="resetLayoutBtn" class="sm hidden">Ripristina disposizione</button>
+          <span id="layoutSaveBadge" class="save-badge" aria-live="polite">✓ Disposizione salvata</span>
+        </div>
+        <div id="editHint" class="edit-hint hidden">
+          Trascina gli scaffali con mouse o dito per spostarli nel garage. Usa “Ruota 90°” per ruotare lo scaffale selezionato.
+        </div>
+
+        <div class="room-outer">
+          <div class="room" id="room">
+            <div class="wall-label-top">PARETE DI FONDO · 4 m</div>
+            <div class="center-zone">
+              <strong>Zona centrale</strong>
+              tavolo da lavoro e passaggio<br><br>
+              Garage 10 m di lunghezza
+            </div>
+            <div class="shelves-layer" id="shelvesLayer"></div>
+            <div class="wall-label-bottom">INGRESSO GARAGE</div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <span class="legend-item"><span class="swatch blue"></span> Scaffali blu (Sinistra / Fondo)</span>
+          <span class="legend-item"><span class="swatch green"></span> Scaffali verdi (Destra)</span>
+        </div>
+      </div>
+
+      <!-- Dettaglio Scaffale Selezionato -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="selectedTitle">Seleziona uno scaffale</h2>
+            <p id="selectedMeta" class="muted">I dettagli dei ripiani appariranno qui.</p>
+          </div>
+          <button type="button" id="quickAddItemBtn" class="primary sm">+ Aggiungi qui</button>
+        </div>
+        <div id="selectedContent"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCAFFALATURE -->
+  <section id="tab-shelves" class="hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Gestione scaffalature</h2>
+          <p class="muted">Aggiungi, modifica o rimuovi scaffali, misure e numero di ripiani.</p>
+        </div>
+        <button type="button" id="addShelfBtn" class="primary">+ Aggiungi scaffalatura</button>
+      </div>
+      <div id="shelfList" class="cards-grid"></div>
+    </div>
+  </section>
+
+  <!-- INVENTARIO -->
+  <section id="tab-inventory" class="hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Inventario oggetti</h2>
+          <p class="muted">Gli oggetti possono stare direttamente su un ripiano o dentro una cassetta/contenitore.</p>
+        </div>
+        <button type="button" id="addItemBtn" class="primary">+ Aggiungi oggetto</button>
+      </div>
+
+      <label class="field" for="searchInput">Cerca per nome, categoria, codice, cassetta, note o posizione</label>
+      <div class="search-bar">
+        <input id="searchInput" type="search" placeholder="Es. viti, ricambi, S01-R02, C001...">
+        <button type="button" id="clearSearchBtn" class="search-clear hidden" aria-label="Pulisci ricerca">×</button>
+      </div>
+
+      <div id="itemList"></div>
+    </div>
+  </section>
+
+  <!-- CASSETTE E CONTENITORI -->
+  <section id="tab-boxes" class="hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Cassette e contenitori</h2>
+          <p class="muted">Organizza il contenuto dei ripiani in contenitori identificabili.</p>
+        </div>
+        <button type="button" id="addBoxBtn" class="primary">+ Aggiungi cassetta / contenitore</button>
+      </div>
+      <div id="boxList" class="cards-grid"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  I dati vengono salvati sul dispositivo e, se colleghi Google Drive, sincronizzati con gli altri dispositivi. Puoi continuare a lavorare offline.
+</footer>
+
+<!-- Modale Form Generico -->
+<dialog id="formDlg">
+  <form id="dlgForm">
+    <div class="dlg-head">
+      <h2 id="dlgTitle">Modifica</h2>
+      <button type="button" id="closeDlgBtn" class="sm" aria-label="Chiudi">×</button>
+    </div>
+    <div class="dlg-body" id="dlgBody"></div>
+    <div class="dlg-foot">
+      <button type="button" id="cancelDlgBtn">Annulla</button>
+      <button type="submit" class="primary">Salva</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Modale Conferma Personalizzato (sostituisce confirm) -->
+<dialog id="confirmDlg" style="max-width:400px;">
+  <div class="dlg-head">
+    <h2 id="confirmTitle">Conferma</h2>
+  </div>
+  <div class="dlg-body">
+    <p id="confirmMessage" style="margin:0;color:#334155;"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" id="confirmCancelBtn">Annulla</button>
+    <button type="button" id="confirmOkBtn" class="danger-solid">Conferma</button>
+  </div>
+</dialog>
+
+<!-- Notifiche Toast (sostituisce alert) -->
+<div id="toastContainer" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'garageInventory';
+  var DRIVE_CLIENT_ID = 'INSERISCI_QUI_IL_CLIENT_ID_WEB_GOOGLE';
+  var DRIVE_FILE_NAME = 'garage-inventory.json';
+  var DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+  var driveTokenClient = null;
+  var driveAccessToken = null;
+  var driveFileId = localStorage.getItem('garageInventoryDriveFileId') || '';
+  var driveLastModified = localStorage.getItem('garageInventoryDriveModified') || '';
+  var driveInitialized = localStorage.getItem('garageInventoryDriveInitialized') === '1';
+  var driveDirty = localStorage.getItem('garageInventoryDriveDirty') === '1';
+  var applyingRemote = false;
+  var syncTimer = null;
+  var syncInProgress = false;
+
+  var ROOM_W = 400;  // 4 m in cm
+  var ROOM_L = 1000; // 10 m in cm
+
+  var DEFAULT_SHELVES = [
+    { id: 'S01', name: 'Scaffale sinistro 1', length: 180, depth: 60, height: 200, shelves: 4, side: 'left', position: 'Fondo sinistra', x: 0, y: 0, rotation: 90, color: '#dceafe' },
+    { id: 'S02', name: 'Scaffale sinistro 2', length: 150, depth: 60, height: 200, shelves: 4, side: 'left', position: 'Parete sinistra', x: 0, y: 220, rotation: 0, color: '#dceafe' },
+    { id: 'S03', name: 'Scaffale destro 1', length: 100, depth: 40, height: 200, shelves: 5, side: 'right', position: 'Parete destra · fondo', x: 360, y: 220, rotation: 0, color: '#dcfce7' },
+    { id: 'S04', name: 'Scaffale destro 2', length: 100, depth: 40, height: 200, shelves: 5, side: 'right', position: 'Parete destra · ingresso', x: 360, y: 660, rotation: 0, color: '#dcfce7' }
+  ];
+
+  var data = { shelves: [], boxes: [], items: [] };
+  var selectedShelf = 'S01';
+  var editMode = false;
+  var snapEnabled = true;
+  var dialogSaveFn = null;
+  var confirmOkFn = null;
+  var storageOk = true;
+  var saveBadgeTimer = null;
+
+  /* ---------------- Utilities ---------------- */
+
+  function isStorageAvailable() {
+    try {
+      var testKey = '__garage_inv_test__';
+      localStorage.setItem(testKey, '1');
+      localStorage.removeItem(testKey);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showSaveBadge(text) {
+    var badge = document.getElementById('layoutSaveBadge');
+    if (!badge) return;
+    badge.textContent = text || '✓ Disposizione salvata';
+    badge.classList.add('visible');
+    if (saveBadgeTimer) clearTimeout(saveBadgeTimer);
+    saveBadgeTimer = setTimeout(function () {
+      badge.classList.remove('visible');
+    }, 2400);
+  }
+
+  function esc(val) {
+    return String(val == null ? '' : val).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function locCode(shelfId, level) {
+    return shelfId + '-R' + String(level).padStart(2, '0');
+  }
+
+  function clamp(num, min, max) {
+    return Math.max(min, Math.min(max, num));
+  }
+
+  function getShelfDims(s) {
+    var rot = Number(s.rotation) === 90 ? 90 : 0;
+    var len = Math.max(10, Number(s.length) || 100);
+    var dep = Math.max(10, Number(s.depth) || 40);
+    var w = rot === 90 ? len : dep;
+    var h = rot === 90 ? dep : len;
+    return {
+      w: Math.min(ROOM_W, w),
+      h: Math.min(ROOM_L, h),
+      rotation: rot
+    };
+  }
+
+  function migrateShelf(s, index) {
+    var copy = Object.assign({}, s);
+    copy.id = String(copy.id || ('S' + String(index + 1).padStart(2, '0'))).toUpperCase();
+    copy.name = String(copy.name || 'Scaffale');
+    copy.length = Math.max(10, Number(copy.length) || 100);
+    copy.depth = Math.max(10, Number(copy.depth) || 40);
+    copy.height = Math.max(10, Number(copy.height) || 200);
+    copy.shelves = clamp(Math.round(Number(copy.shelves) || 4), 1, 30);
+    copy.side = (copy.side === 'right' || copy.side === 'back' || copy.side === 'left') ? copy.side : 'left';
+    copy.color = copy.color || (copy.side === 'right' ? '#dcfce7' : '#dceafe');
+
+    var def = DEFAULT_SHELVES.find(function (d) { return d.id === copy.id; });
+    if (typeof copy.rotation === 'number' && isFinite(copy.rotation)) {
+      copy.rotation = copy.rotation === 90 ? 90 : 0;
+    } else if (copy.rotation === '90' || copy.rotation === '0') {
+      copy.rotation = Number(copy.rotation);
+    } else {
+      copy.rotation = def ? def.rotation : (copy.side === 'back' ? 90 : 0);
+    }
+
+    var dims = getShelfDims(copy);
+    if (typeof copy.x === 'number' && isFinite(copy.x)) {
+      copy.x = copy.x;
+    } else if (def) {
+      copy.x = def.x;
+    } else if (copy.side === 'right') {
+      copy.x = ROOM_W - dims.w;
+    } else {
+      copy.x = 0;
+    }
+
+    if (typeof copy.y === 'number' && isFinite(copy.y)) {
+      copy.y = copy.y;
+    } else {
+      copy.y = def ? def.y : (index * 110) % Math.max(100, ROOM_L - dims.h);
+    }
+
+    copy.x = clamp(copy.x, 0, ROOM_W - dims.w);
+    copy.y = clamp(copy.y, 0, ROOM_L - dims.h);
+    return copy;
+  }
+
+  function loadData() {
+    if (!storageOk) {
+      return {
+        shelves: DEFAULT_SHELVES.map(function (s) { return Object.assign({}, s); }),
+        boxes: [],
+        items: []
+      };
+    }
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return {
+          shelves: DEFAULT_SHELVES.map(function (s) { return Object.assign({}, s); }),
+          boxes: [],
+          items: []
+        };
+      }
+      var parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.shelves) || !Array.isArray(parsed.boxes) || !Array.isArray(parsed.items)) {
+        throw new Error('Dati non validi');
+      }
+      return {
+        shelves: parsed.shelves.map(migrateShelf),
+        boxes: parsed.boxes,
+        items: parsed.items
+      };
+    } catch (e) {
+      return {
+        shelves: DEFAULT_SHELVES.map(function (s) { return Object.assign({}, s); }),
+        boxes: [],
+        items: []
+      };
+    }
+  }
+
+  function saveData() {
+    if (!applyingRemote) {
+      driveDirty = true;
+      try { localStorage.setItem('garageInventoryDriveDirty', '1'); } catch (_) {}
+      scheduleDriveSync();
+      updateDriveStatus();
+    }
+    if (storageOk) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        storageOk = false;
+        var warn = document.getElementById('storageWarning');
+        if (warn) warn.classList.remove('hidden');
+        showToast('Salvataggio locale bloccato: usa "Esporta backup".', 'error');
+      }
+    }
+    render();
+  }
+
+  /* ---------------- Google Drive Sync ---------------- */
+  function updateDriveStatus(message, state) {
+    var el = document.getElementById('driveStatus');
+    if (!el) return;
+    el.className = 'drive-status' + (state ? ' ' + state : '');
+    if (message) el.textContent = message;
+    else if (!driveAccessToken) el.textContent = 'Drive: non collegato';
+    else if (driveDirty) el.textContent = 'Drive: modifiche da inviare';
+    else el.textContent = 'Drive: sincronizzato';
+  }
+
+  function scheduleDriveSync() {
+    if (!driveAccessToken) return;
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () { syncWithDrive(false); }, 1800);
+  }
+
+  function initializeGoogleAuth() {
+    if (driveTokenClient || !window.google || !google.accounts || !google.accounts.oauth2) return;
+    driveTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: DRIVE_CLIENT_ID,
+      scope: DRIVE_SCOPE,
+      callback: function (response) {
+        if (response && response.access_token) {
+          driveAccessToken = response.access_token;
+          updateDriveStatus('Drive: collegato', 'online');
+          syncWithDrive(true);
+        } else {
+          updateDriveStatus('Drive: autenticazione non riuscita', 'error');
+          showToast('Accesso Google non riuscito. Controlla la configurazione OAuth.', 'error');
+        }
+      },
+      error_callback: function (error) {
+        updateDriveStatus('Drive: errore accesso', 'error');
+        showToast('Errore di accesso a Google Drive: ' + (error && error.type ? error.type : 'richiesta non riuscita'), 'error');
+      }
+    });
+  }
+
+  function connectGoogleDrive() {
+    if (DRIVE_CLIENT_ID.indexOf('INSERISCI_QUI') === 0) {
+      showToast('Prima configura il Client ID Google nel file index.html, seguendo README.', 'error');
+      return;
+    }
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      showToast('Servizio di accesso Google ancora in caricamento. Riprova tra qualche secondo.', 'error');
+      return;
+    }
+    initializeGoogleAuth();
+    if (driveTokenClient) driveTokenClient.requestAccessToken({ prompt: driveAccessToken ? '' : 'consent' });
+  }
+
+  async function driveRequest(url, options) {
+    options = options || {};
+    options.headers = Object.assign({}, options.headers || {}, { Authorization: 'Bearer ' + driveAccessToken });
+    var response = await fetch(url, options);
+    if (!response.ok) {
+      var body = '';
+      try { body = await response.text(); } catch (_) {}
+      throw new Error('Google Drive (' + response.status + '): ' + body.slice(0, 240));
+    }
+    if (response.status === 204) return null;
+    var type = response.headers.get('content-type') || '';
+    return type.indexOf('application/json') >= 0 ? response.json() : response.text();
+  }
+
+  async function findDriveFile() {
+    var q = encodeURIComponent("name = '" + DRIVE_FILE_NAME + "' and trashed = false");
+    var result = await driveRequest('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=' + q + '&fields=files(id,name,modifiedTime)');
+    return result.files && result.files.length ? result.files[0] : null;
+  }
+
+  async function readDriveData(fileId) {
+    var result = await driveRequest('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '?alt=media');
+    var parsed = typeof result === 'string' ? JSON.parse(result) : result;
+    if (!parsed || !Array.isArray(parsed.shelves) || !Array.isArray(parsed.items) || !Array.isArray(parsed.boxes)) {
+      throw new Error('Il file presente su Drive non contiene un inventario valido.');
+    }
+    return parsed;
+  }
+
+  async function uploadDriveData(fileId) {
+    var payload = JSON.stringify(data);
+    if (fileId) {
+      var meta = await driveRequest('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(fileId) + '?uploadType=media&fields=id,modifiedTime', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: payload
+      });
+      return meta;
+    }
+    var boundary = 'garage_inventory_boundary_2026';
+    var metadata = { name: DRIVE_FILE_NAME, parents: ['appDataFolder'], mimeType: 'application/json' };
+    var multipart = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(metadata) + '\r\n' +
+      '--' + boundary + '\r\nContent-Type: application/json\r\n\r\n' + payload + '\r\n--' + boundary + '--';
+    return await driveRequest('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime', {
+      method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + boundary }, body: multipart
+    });
+  }
+
+  function applyRemoteData(remoteData) {
+    applyingRemote = true;
+    data = {
+      shelves: remoteData.shelves.map(migrateShelf),
+      items: remoteData.items,
+      boxes: remoteData.boxes
+    };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+    applyingRemote = false;
+    driveDirty = false;
+    localStorage.setItem('garageInventoryDriveDirty', '0');
+    render();
+  }
+
+  async function syncWithDrive(fromConnect) {
+    if (!driveAccessToken || syncInProgress) return;
+    syncInProgress = true;
+    updateDriveStatus('Drive: sincronizzazione…', 'pending');
+    try {
+      var remote = await findDriveFile();
+      if (!remote) {
+        var created = await uploadDriveData('');
+        driveFileId = created.id;
+        driveLastModified = created.modifiedTime || '';
+        driveInitialized = true;
+        driveDirty = false;
+        localStorage.setItem('garageInventoryDriveFileId', driveFileId);
+        localStorage.setItem('garageInventoryDriveModified', driveLastModified);
+        localStorage.setItem('garageInventoryDriveInitialized', '1');
+        localStorage.setItem('garageInventoryDriveDirty', '0');
+        updateDriveStatus('Drive: sincronizzato', 'online');
+        showToast('Inventario caricato su Google Drive.', 'success');
+        return;
+      }
+      driveFileId = remote.id;
+      localStorage.setItem('garageInventoryDriveFileId', driveFileId);
+      var remoteChanged = !!(driveLastModified && remote.modifiedTime && remote.modifiedTime !== driveLastModified);
+
+      if (!driveInitialized) {
+        var useCloud = confirm('È già presente un inventario Garage Inventory su Google Drive.\n\nOK: scarica i dati da Drive su questo dispositivo.\nAnnulla: carica i dati presenti su questo dispositivo e sostituisci quelli su Drive.');
+        if (useCloud) {
+          var initialRemote = await readDriveData(remote.id);
+          applyRemoteData(initialRemote);
+          driveLastModified = remote.modifiedTime || '';
+        } else {
+          var firstUpload = await uploadDriveData(remote.id);
+          driveLastModified = firstUpload.modifiedTime || remote.modifiedTime || '';
+          driveDirty = false;
+          localStorage.setItem('garageInventoryDriveDirty', '0');
+        }
+        driveInitialized = true;
+        localStorage.setItem('garageInventoryDriveInitialized', '1');
+        localStorage.setItem('garageInventoryDriveModified', driveLastModified);
+        updateDriveStatus('Drive: sincronizzato', 'online');
+        showToast('Collegamento a Google Drive completato.', 'success');
+        return;
+      }
+
+      if (remoteChanged && driveDirty) {
+        var resolve = confirm('Attenzione: Google Drive contiene modifiche più recenti rispetto all’ultima sincronizzazione.\n\nOK: scarica la versione di Drive (le modifiche locali non sincronizzate saranno sostituite).\nAnnulla: mantieni le modifiche locali e caricale su Drive.');
+        if (resolve) {
+          var chosenRemote = await readDriveData(remote.id);
+          applyRemoteData(chosenRemote);
+          driveLastModified = remote.modifiedTime || '';
+        } else {
+          var forcedUpload = await uploadDriveData(remote.id);
+          driveLastModified = forcedUpload.modifiedTime || '';
+          driveDirty = false;
+          localStorage.setItem('garageInventoryDriveDirty', '0');
+        }
+      } else if (remoteChanged && !driveDirty) {
+        var updatedRemote = await readDriveData(remote.id);
+        applyRemoteData(updatedRemote);
+        driveLastModified = remote.modifiedTime || '';
+      } else if (driveDirty) {
+        var uploaded = await uploadDriveData(remote.id);
+        driveLastModified = uploaded.modifiedTime || '';
+        driveDirty = false;
+        localStorage.setItem('garageInventoryDriveDirty', '0');
+      }
+      driveInitialized = true;
+      localStorage.setItem('garageInventoryDriveInitialized', '1');
+      localStorage.setItem('garageInventoryDriveModified', driveLastModified);
+      updateDriveStatus('Drive: sincronizzato', 'online');
+      if (fromConnect) showToast('Google Drive collegato e sincronizzato.', 'success');
+    } catch (error) {
+      updateDriveStatus('Drive: sincronizzazione fallita', 'error');
+      showToast(error && error.message ? error.message : 'Errore durante la sincronizzazione.', 'error');
+    } finally {
+      syncInProgress = false;
+    }
+  }
+
+  /* ---------------- Toast & Confirm ---------------- */
+
+  function showToast(msg, type) {
+    var container = document.getElementById('toastContainer');
+    var el = document.createElement('div');
+    el.className = 'toast' + (type ? ' ' + type : '');
+    el.textContent = msg;
+    container.appendChild(el);
+    requestAnimationFrame(function () {
+      el.classList.add('show');
+    });
+    setTimeout(function () {
+      el.classList.remove('show');
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 220);
+    }, 3000);
+  }
+
+  function openConfirm(title, message, onOk) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    confirmOkFn = onOk;
+    document.getElementById('confirmDlg').showModal();
+  }
+
+  function openFormDialog(title, bodyHtml, onSave) {
+    document.getElementById('dlgTitle').textContent = title;
+    document.getElementById('dlgBody').innerHTML = bodyHtml;
+    dialogSaveFn = onSave;
+    document.getElementById('formDlg').showModal();
+  }
+
+  function closeFormDialog() {
+    document.getElementById('formDlg').close();
+    dialogSaveFn = null;
+  }
+
+  /* ---------------- Navigation Tabs ---------------- */
+
+  function switchTab(tabName) {
+    var tabs = document.querySelectorAll('nav.tabs .tab');
+    tabs.forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    ['dashboard', 'shelves', 'inventory', 'boxes'].forEach(function (name) {
+      var section = document.getElementById('tab-' + name);
+      if (section) section.classList.toggle('hidden', name !== tabName);
+    });
+  }
+
+  /* ---------------- Edit Mode UI ---------------- */
+
+  function updateEditModeUI() {
+    var toggleBtn = document.getElementById('toggleEditBtn');
+    var snapLabel = document.getElementById('snapLabel');
+    var rotateBtn = document.getElementById('rotateBtn');
+    var resetBtn = document.getElementById('resetLayoutBtn');
+    var editHint = document.getElementById('editHint');
+    var room = document.getElementById('room');
+
+    if (editMode) {
+      toggleBtn.textContent = 'Fine modifica';
+      toggleBtn.classList.add('primary');
+      snapLabel.classList.remove('hidden');
+      rotateBtn.classList.remove('hidden');
+      resetBtn.classList.remove('hidden');
+      editHint.classList.remove('hidden');
+      room.classList.add('edit-mode');
+    } else {
+      toggleBtn.textContent = 'Modifica disposizione';
+      toggleBtn.classList.remove('primary');
+      snapLabel.classList.add('hidden');
+      rotateBtn.classList.add('hidden');
+      resetBtn.classList.add('hidden');
+      editHint.classList.add('hidden');
+      room.classList.remove('edit-mode');
+    }
+  }
+
+  /* ---------------- Drag & Drop (Pointer Events) ---------------- */
+
+  function attachDrag(el, shelf) {
+    el.addEventListener('pointerdown', function (e) {
+      if (!editMode) return;
+      e.preventDefault();
+      selectedShelf = shelf.id;
+      highlightSelectedShelf();
+      renderSelectedShelfDetails();
+
+      var room = document.getElementById('room');
+      var rect = room.getBoundingClientRect();
+      var dims = getShelfDims(shelf);
+      var startClientX = e.clientX;
+      var startClientY = e.clientY;
+      var startX = shelf.x;
+      var startY = shelf.y;
+
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      el.classList.add('dragging');
+
+      function onMove(ev) {
+        var dxCm = ((ev.clientX - startClientX) / rect.width) * ROOM_W;
+        var dyCm = ((ev.clientY - startClientY) / rect.height) * ROOM_L;
+        var nextX = startX + dxCm;
+        var nextY = startY + dyCm;
+        if (snapEnabled) {
+          nextX = Math.round(nextX / 10) * 10;
+          nextY = Math.round(nextY / 10) * 10;
+        }
+        nextX = clamp(nextX, 0, ROOM_W - dims.w);
+        nextY = clamp(nextY, 0, ROOM_L - dims.h);
+        shelf.x = nextX;
+        shelf.y = nextY;
+        el.style.left = (nextX / ROOM_W * 100) + '%';
+        el.style.top = (nextY / ROOM_L * 100) + '%';
+      }
+
+      function onUp(ev) {
+        el.classList.remove('dragging');
+        try { el.releasePointerCapture(ev.pointerId); } catch (_) {}
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerup', onUp);
+        el.removeEventListener('pointercancel', onUp);
+        // Persisti subito coordinate x, y e rotazione
+        shelf.x = Math.round(shelf.x);
+        shelf.y = Math.round(shelf.y);
+        saveData();
+        showSaveBadge('✓ Disposizione salvata');
+      }
+
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerup', onUp);
+      el.addEventListener('pointercancel', onUp);
+    });
+  }
+
+  function highlightSelectedShelf() {
+    var nodes = document.querySelectorAll('#shelvesLayer .shelf-el');
+    nodes.forEach(function (n) {
+      n.classList.toggle('selected', n.dataset.id === selectedShelf);
+    });
+  }
+
+  /* ---------------- Render Functions ---------------- */
+
+  function renderFloorplan() {
+    var layer = document.getElementById('shelvesLayer');
+    layer.innerHTML = '';
+
+    data.shelves.forEach(function (s) {
+      var dims = getShelfDims(s);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.id = s.id;
+      var isGreen = s.side === 'right' || s.color === '#dcfce7';
+      btn.className = 'shelf-el' + (isGreen ? ' green' : '') + (selectedShelf === s.id ? ' selected' : '');
+      btn.style.left = (s.x / ROOM_W * 100) + '%';
+      btn.style.top = (s.y / ROOM_L * 100) + '%';
+      btn.style.width = (dims.w / ROOM_W * 100) + '%';
+      btn.style.height = (dims.h / ROOM_L * 100) + '%';
+      btn.innerHTML =
+        '<b>' + esc(s.id) + '</b>' +
+        '<span>' + esc(s.length) + '×' + esc(s.depth) + '</span>' +
+        '<span>' + esc(s.shelves) + ' rip.' + (dims.rotation === 90 ? ' · 90°' : '') + '</span>';
+
+      btn.addEventListener('click', function () {
+        if (editMode) return;
+        selectedShelf = s.id;
+        highlightSelectedShelf();
+        renderSelectedShelfDetails();
+      });
+
+      attachDrag(btn, s);
+      layer.appendChild(btn);
+    });
+  }
+
+  function renderSelectedShelfDetails() {
+    var titleEl = document.getElementById('selectedTitle');
+    var metaEl = document.getElementById('selectedMeta');
+    var contentEl = document.getElementById('selectedContent');
+    var quickAddBtn = document.getElementById('quickAddItemBtn');
+
+    var shelf = data.shelves.find(function (x) { return x.id === selectedShelf; });
+    if (!shelf) {
+      titleEl.textContent = 'Seleziona uno scaffale';
+      metaEl.textContent = 'I dettagli dei ripiani appariranno qui.';
+      contentEl.innerHTML = '<div class="empty-state">Nessuno scaffale selezionato.</div>';
+      quickAddBtn.classList.add('hidden');
+      return;
+    }
+
+    quickAddBtn.classList.remove('hidden');
+    var rotText = Number(shelf.rotation) === 90 ? 'Orizzontale (90°)' : 'Verticale (0°)';
+    titleEl.textContent = shelf.id + ' · ' + shelf.name;
+    metaEl.textContent = shelf.length + ' × ' + shelf.depth + ' × ' + shelf.height + ' cm · ' + shelf.shelves + ' ripiani · Pos. (' + Math.round(shelf.x) + ', ' + Math.round(shelf.y) + ') cm · ' + rotText;
+
+    var html = '';
+    for (var lvl = shelf.shelves; lvl >= 1; lvl--) {
+      var code = locCode(shelf.id, lvl);
+      var levelItems = data.items.filter(function (it) { return it.location === code; });
+      var levelBoxes = data.boxes.filter(function (bx) { return bx.location === code; });
+      var directItems = levelItems.filter(function (it) { return !it.boxId; });
+      var names = directItems.map(function (it) { return esc(it.name); }).join(', ');
+
+      html +=
+        '<div class="entry">' +
+          '<div class="entry-main">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<span class="pill">' + esc(code) + '</span>' +
+              '<span class="pill gray">' + levelItems.length + ' oggetti</span>' +
+              '<span class="pill amber">' + levelBoxes.length + ' cassette</span>' +
+            '</div>' +
+            '<p class="muted" style="margin-top:4px;">' + (names || 'Nessun oggetto diretto su questo ripiano') + '</p>' +
+          '</div>' +
+          '<div class="entry-actions">' +
+            '<button type="button" class="sm" data-open-loc="' + esc(code) + '">Apri</button>' +
+          '</div>' +
+        '</div>';
+    }
+    contentEl.innerHTML = html;
+
+    contentEl.querySelectorAll('[data-open-loc]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.getAttribute('data-open-loc');
+        switchTab('inventory');
+        var searchEl = document.getElementById('searchInput');
+        searchEl.value = code;
+        renderItems();
+      });
+    });
+  }
+
+  function renderShelvesList() {
+    var listEl = document.getElementById('shelfList');
+    if (!data.shelves.length) {
+      listEl.innerHTML = '<div class="empty-state full">Nessuna scaffalatura presente.</div>';
+      return;
+    }
+
+    listEl.innerHTML = data.shelves.map(function (s) {
+      var isGreen = s.side === 'right' || s.color === '#dcfce7';
+      var sideLabel = s.side === 'right' ? 'Destra' : (s.side === 'back' ? 'Fondo' : 'Sinistra');
+      var countItems = data.items.filter(function (it) { return it.location && it.location.indexOf(s.id + '-') === 0; }).length;
+      return (
+        '<div class="item-card">' +
+          '<div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
+              '<span class="pill ' + (isGreen ? 'green' : '') + '">' + esc(s.id) + '</span>' +
+              '<span class="pill gray">' + esc(sideLabel) + '</span>' +
+            '</div>' +
+            '<h3>' + esc(s.name) + '</h3>' +
+            '<p class="muted">' + s.length + ' × ' + s.depth + ' × ' + s.height + ' cm · ' + s.shelves + ' ripiani</p>' +
+            '<p class="muted">' + countItems + ' oggetti · ' + (Number(s.rotation) === 90 ? '90°' : '0°') + (s.position ? ' · ' + esc(s.position) : '') + '</p>' +
+          '</div>' +
+          '<div class="item-card-foot">' +
+            '<button type="button" class="sm" data-edit-shelf="' + esc(s.id) + '">Modifica</button>' +
+            '<button type="button" class="sm danger" data-del-shelf="' + esc(s.id) + '">Elimina</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    listEl.querySelectorAll('[data-edit-shelf]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-edit-shelf');
+        var s = data.shelves.find(function (x) { return x.id === id; });
+        if (s) openShelfForm(s, false);
+      });
+    });
+    listEl.querySelectorAll('[data-del-shelf]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-del-shelf');
+        var hasItems = data.items.some(function (it) { return it.location && it.location.indexOf(id + '-') === 0; });
+        var hasBoxes = data.boxes.some(function (bx) { return bx.location && bx.location.indexOf(id + '-') === 0; });
+        if (hasItems || hasBoxes) {
+          showToast('Prima sposta o elimina gli oggetti e i contenitori presenti su questo scaffale.', 'error');
+          return;
+        }
+        openConfirm('Elimina scaffalatura', 'Vuoi eliminare definitivamente la scaffalatura ' + id + '?', function () {
+          data.shelves = data.shelves.filter(function (x) { return x.id !== id; });
+          if (selectedShelf === id) selectedShelf = data.shelves[0] ? data.shelves[0].id : '';
+          saveData();
+          showToast('Scaffalatura ' + id + ' eliminata.');
+        });
+      });
+    });
+  }
+
+  function renderItems() {
+    var searchEl = document.getElementById('searchInput');
+    var clearBtn = document.getElementById('clearSearchBtn');
+    var q = (searchEl.value || '').trim().toLowerCase();
+    clearBtn.classList.toggle('hidden', !q);
+
+    var filtered = data.items.filter(function (it) {
+      if (!q) return true;
+      var haystack = [it.name, it.category, it.id, it.location, it.boxId, it.notes].join(' ').toLowerCase();
+      return haystack.indexOf(q) !== -1;
+    });
+
+    var listEl = document.getElementById('itemList');
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="empty-state">Nessun oggetto trovato.</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(function (it) {
+      var img = it.photo ? '<img class="thumb" src="' + it.photo + '" alt="' + esc(it.name) + '">' : '';
+      return (
+        '<div class="entry">' +
+          img +
+          '<div class="entry-main">' +
+            '<strong style="font-size:15px;">' + esc(it.name) + '</strong>' +
+            '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;">' +
+              '<span class="pill">' + esc(it.location) + '</span>' +
+              (it.boxId ? '<span class="pill amber">' + esc(it.boxId) + '</span>' : '') +
+              '<span class="pill gray">' + esc(it.category || 'Senza categoria') + '</span>' +
+              '<span class="pill gray">Qtà: ' + esc(it.qty) + '</span>' +
+            '</div>' +
+            (it.notes ? '<p class="muted" style="margin-top:4px;">' + esc(it.notes) + '</p>' : '') +
+          '</div>' +
+          '<div class="entry-actions">' +
+            '<button type="button" class="sm" data-edit-item="' + esc(it.id) + '">Modifica</button>' +
+            '<button type="button" class="sm danger" data-del-item="' + esc(it.id) + '">Elimina</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    listEl.querySelectorAll('[data-edit-item]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-edit-item');
+        var it = data.items.find(function (x) { return x.id === id; });
+        if (it) openItemForm(it, false);
+      });
+    });
+    listEl.querySelectorAll('[data-del-item]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-del-item');
+        openConfirm('Elimina oggetto', 'Vuoi eliminare questo oggetto dall’inventario?', function () {
+          data.items = data.items.filter(function (x) { return x.id !== id; });
+          saveData();
+          showToast('Oggetto eliminato.');
+        });
+      });
+    });
+  }
+
+  function renderBoxes() {
+    var listEl = document.getElementById('boxList');
+    if (!data.boxes.length) {
+      listEl.innerHTML = '<div class="empty-state full">Nessuna cassetta o contenitore registrato.</div>';
+      return;
+    }
+
+    listEl.innerHTML = data.boxes.map(function (b) {
+      var itemCount = data.items.filter(function (it) { return it.boxId === b.code; }).length;
+      return (
+        '<div class="item-card">' +
+          '<div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
+              '<span class="pill amber">' + esc(b.code) + '</span>' +
+              '<span class="pill gray">' + esc(b.type) + '</span>' +
+            '</div>' +
+            '<h3>' + esc(b.name) + '</h3>' +
+            '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;">' +
+              '<span class="pill">' + esc(b.location) + '</span>' +
+              '<span class="pill gray">' + itemCount + ' oggetti</span>' +
+              (b.parent ? '<span class="pill gray">In: ' + esc(b.parent) + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="item-card-foot">' +
+            '<button type="button" class="sm" data-edit-box="' + esc(b.code) + '">Modifica</button>' +
+            '<button type="button" class="sm danger" data-del-box="' + esc(b.code) + '">Elimina</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    listEl.querySelectorAll('[data-edit-box]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.getAttribute('data-edit-box');
+        var bx = data.boxes.find(function (x) { return x.code === code; });
+        if (bx) openBoxForm(bx, false);
+      });
+    });
+    listEl.querySelectorAll('[data-del-box]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.getAttribute('data-del-box');
+        var hasItems = data.items.some(function (it) { return it.boxId === code; });
+        var hasChildren = data.boxes.some(function (bx) { return bx.parent === code; });
+        if (hasItems || hasChildren) {
+          showToast('Sposta prima gli oggetti e i contenitori figli.', 'error');
+          return;
+        }
+        openConfirm('Elimina contenitore', 'Vuoi eliminare il contenitore ' + code + '?', function () {
+          data.boxes = data.boxes.filter(function (x) { return x.code !== code; });
+          saveData();
+          showToast('Contenitore ' + code + ' eliminato.');
+        });
+      });
+    });
+  }
+
+  function render() {
+    document.getElementById('statShelves').textContent = data.shelves.length;
+    document.getElementById('statLevels').textContent = data.shelves.reduce(function (sum, s) {
+      return sum + Number(s.shelves || 0);
+    }, 0);
+    document.getElementById('statItems').textContent = data.items.length;
+    document.getElementById('statContainers').textContent = data.boxes.length;
+
+    if (!data.shelves.some(function (s) { return s.id === selectedShelf; })) {
+      selectedShelf = data.shelves[0] ? data.shelves[0].id : '';
+    }
+
+    renderFloorplan();
+    renderSelectedShelfDetails();
+    renderShelvesList();
+    renderItems();
+    renderBoxes();
+  }
+
+  /* ---------------- Form Builders ---------------- */
+
+  function locationOptionsHtml(selected) {
+    var opts = [];
+    data.shelves.forEach(function (s) {
+      for (var l = 1; l <= s.shelves; l++) {
+        var code = locCode(s.id, l);
+        opts.push('<option value="' + esc(code) + '"' + (code === selected ? ' selected' : '') + '>' + esc(code) + '</option>');
+      }
+    });
+    return opts.join('');
+  }
+
+  function openShelfForm(shelf, isNew) {
+    var s = shelf || { id: '', name: '', length: 100, depth: 40, height: 200, shelves: 4, side: 'left', position: '', rotation: 0 };
+    var body =
+      '<div class="form-grid">' +
+        '<div><label class="field">Codice</label><input name="id" required value="' + esc(s.id) + '" ' + (isNew ? '' : 'readonly') + '></div>' +
+        '<div><label class="field">Nome</label><input name="name" required value="' + esc(s.name) + '"></div>' +
+        '<div><label class="field">Lunghezza (cm)</label><input name="length" type="number" min="10" max="400" required value="' + esc(s.length) + '"></div>' +
+        '<div><label class="field">Profondità (cm)</label><input name="depth" type="number" min="10" max="400" required value="' + esc(s.depth) + '"></div>' +
+        '<div><label class="field">Altezza (cm)</label><input name="height" type="number" min="10" max="400" required value="' + esc(s.height) + '"></div>' +
+        '<div><label class="field">Numero ripiani</label><input name="shelves" type="number" min="1" max="30" required value="' + esc(s.shelves) + '"></div>' +
+        '<div><label class="field">Parete / Colore</label><select name="side">' +
+          '<option value="left"' + (s.side === 'left' ? ' selected' : '') + '>Sinistra (Blu)</option>' +
+          '<option value="back"' + (s.side === 'back' ? ' selected' : '') + '>Fondo (Blu)</option>' +
+          '<option value="right"' + (s.side === 'right' ? ' selected' : '') + '>Destra (Verde)</option>' +
+        '</select></div>' +
+        '<div><label class="field">Note / Posizione</label><input name="position" value="' + esc(s.position || '') + '"></div>' +
+      '</div>';
+
+    openFormDialog(isNew ? 'Nuova scaffalatura' : 'Modifica scaffalatura', body, function (fd) {
+      var id = String(fd.get('id') || '').trim().toUpperCase();
+      if (!id) {
+        showToast('Inserisci un codice valido.', 'error');
+        return false;
+      }
+      if (isNew && data.shelves.some(function (x) { return x.id === id; })) {
+        showToast('Codice scaffalatura già utilizzato.', 'error');
+        return false;
+      }
+      var side = fd.get('side');
+      var base = isNew ? { id: id, x: undefined, y: undefined, rotation: side === 'back' ? 90 : 0 } : Object.assign({}, s);
+      base.id = id;
+      base.name = String(fd.get('name') || '').trim();
+      base.length = clamp(Number(fd.get('length')) || 100, 10, 400);
+      base.depth = clamp(Number(fd.get('depth')) || 40, 10, 400);
+      base.height = clamp(Number(fd.get('height')) || 200, 10, 400);
+      base.shelves = clamp(Math.round(Number(fd.get('shelves')) || 4), 1, 30);
+      base.side = side;
+      base.color = side === 'right' ? '#dcfce7' : '#dceafe';
+      base.position = String(fd.get('position') || '').trim();
+
+      var migrated = migrateShelf(base, data.shelves.length);
+      if (isNew) {
+        data.shelves.push(migrated);
+      } else {
+        data.shelves = data.shelves.map(function (x) { return x.id === s.id ? migrated : x; });
+      }
+      selectedShelf = migrated.id;
+      saveData();
+      showToast(isNew ? 'Scaffalatura aggiunta.' : 'Scaffalatura aggiornata.', 'success');
+      return true;
+    });
+  }
+
+  function openItemForm(item, isNew) {
+    var defaultLoc = selectedShelf ? locCode(selectedShelf, 1) : (data.shelves[0] ? locCode(data.shelves[0].id, 1) : 'S01-R01');
+    var x = item || { id: '', name: '', category: '', qty: 1, location: defaultLoc, boxId: '', notes: '', photo: '' };
+    var boxOptions = '<option value="">Direttamente sul ripiano</option>' + data.boxes.map(function (b) {
+      return '<option value="' + esc(b.code) + '"' + (x.boxId === b.code ? ' selected' : '') + '>' + esc(b.code) + ' · ' + esc(b.name) + '</option>';
+    }).join('');
+
+    var body =
+      '<div class="form-grid">' +
+        '<div class="full"><label class="field">Nome oggetto</label><input name="name" required value="' + esc(x.name) + '" placeholder="Es. Viti autofilettanti"></div>' +
+        '<div><label class="field">Categoria</label><input name="category" value="' + esc(x.category) + '" placeholder="Es. Ferramenta"></div>' +
+        '<div><label class="field">Quantità</label><input name="qty" type="number" min="0" value="' + esc(x.qty) + '"></div>' +
+        '<div><label class="field">Ripiano</label><select name="location">' + locationOptionsHtml(x.location) + '</select></div>' +
+        '<div><label class="field">Cassetta / contenitore</label><select name="boxId">' + boxOptions + '</select></div>' +
+        '<div class="full"><label class="field">Fotografia (facoltativa)</label><input name="photoFile" type="file" accept="image/*"><p class="muted">L’immagine viene salvata localmente nel browser.</p></div>' +
+        '<div class="full"><label class="field">Note</label><textarea name="notes" rows="2">' + esc(x.notes || '') + '</textarea></div>' +
+      '</div>';
+
+    openFormDialog(isNew ? 'Nuovo oggetto' : 'Modifica oggetto', body, function (fd) {
+      var file = fd.get('photoFile');
+      var finalize = function (photoData) {
+        var record = {
+          id: x.id || ('I' + Date.now()),
+          name: String(fd.get('name') || '').trim(),
+          category: String(fd.get('category') || '').trim(),
+          qty: Math.max(0, Number(fd.get('qty')) || 0),
+          location: String(fd.get('location') || defaultLoc),
+          boxId: String(fd.get('boxId') || ''),
+          notes: String(fd.get('notes') || '').trim(),
+          photo: photoData
+        };
+        if (isNew) {
+          data.items.push(record);
+        } else {
+          data.items = data.items.map(function (it) { return it.id === x.id ? record : it; });
+        }
+        saveData();
+        showToast(isNew ? 'Oggetto aggiunto.' : 'Oggetto aggiornato.', 'success');
+      };
+
+      if (file && file.size > 0) {
+        var reader = new FileReader();
+        reader.onload = function () { finalize(String(reader.result || '')); };
+        reader.onerror = function () { finalize(x.photo || ''); };
+        reader.readAsDataURL(file);
+        return true;
+      }
+      finalize(x.photo || '');
+      return true;
+    });
+  }
+
+  function openBoxForm(box, isNew) {
+    var defaultLoc = selectedShelf ? locCode(selectedShelf, 1) : (data.shelves[0] ? locCode(data.shelves[0].id, 1) : 'S01-R01');
+    var b = box || { code: '', name: '', type: 'Cassetta', location: defaultLoc, parent: '' };
+    var parentOptions = '<option value="">Nessuno</option>' + data.boxes.filter(function (z) { return z.code !== b.code; }).map(function (z) {
+      return '<option value="' + esc(z.code) + '"' + (b.parent === z.code ? ' selected' : '') + '>' + esc(z.code) + ' · ' + esc(z.name) + '</option>';
+    }).join('');
+
+    var body =
+      '<div class="form-grid">' +
+        '<div><label class="field">Codice univoco</label><input name="code" required value="' + esc(b.code) + '" ' + (isNew ? '' : 'readonly') + '></div>' +
+        '<div><label class="field">Nome</label><input name="name" required value="' + esc(b.name) + '"></div>' +
+        '<div><label class="field">Tipo</label><select name="type">' +
+          '<option value="Cassetta"' + (b.type === 'Cassetta' ? ' selected' : '') + '>Cassetta</option>' +
+          '<option value="Contenitore"' + (b.type === 'Contenitore' ? ' selected' : '') + '>Contenitore</option>' +
+        '</select></div>' +
+        '<div><label class="field">Ripiano</label><select name="location">' + locationOptionsHtml(b.location) + '</select></div>' +
+        '<div class="full"><label class="field">Contenitore padre (facoltativo)</label><select name="parent">' + parentOptions + '</select></div>' +
+      '</div>';
+
+    openFormDialog(isNew ? 'Nuova cassetta / contenitore' : 'Modifica cassetta / contenitore', body, function (fd) {
+      var code = String(fd.get('code') || '').trim().toUpperCase();
+      if (!code) {
+        showToast('Inserisci un codice valido.', 'error');
+        return false;
+      }
+      if (isNew && data.boxes.some(function (z) { return z.code === code; })) {
+        showToast('Codice contenitore già utilizzato.', 'error');
+        return false;
+      }
+      var record = {
+        code: code,
+        name: String(fd.get('name') || '').trim(),
+        type: String(fd.get('type') || 'Cassetta'),
+        location: String(fd.get('location') || defaultLoc),
+        parent: String(fd.get('parent') || '')
+      };
+      if (isNew) {
+        data.boxes.push(record);
+      } else {
+        data.boxes = data.boxes.map(function (z) { return z.code === b.code ? record : z; });
+      }
+      saveData();
+      showToast(isNew ? 'Contenitore aggiunto.' : 'Contenitore aggiornato.', 'success');
+      return true;
+    });
+  }
+
+  /* ---------------- Initialization ---------------- */
+
+  document.addEventListener('DOMContentLoaded', function () {
+    storageOk = isStorageAvailable();
+    document.getElementById('driveConnectBtn').addEventListener('click', connectGoogleDrive);
+    document.getElementById('driveSyncBtn').addEventListener('click', function () {
+      if (!driveAccessToken) connectGoogleDrive(); else syncWithDrive(true);
+    });
+    updateDriveStatus();
+    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
+    if (!storageOk) {
+      var warn = document.getElementById('storageWarning');
+      if (warn) warn.classList.remove('hidden');
+    }
+    data = loadData();
+    if (data.shelves.length) selectedShelf = data.shelves[0].id;
+
+    // Tabs
+    document.querySelectorAll('nav.tabs .tab').forEach(function (btn) {
+      btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
+    });
+
+    // Edit Mode Toolbar
+    document.getElementById('toggleEditBtn').addEventListener('click', function () {
+      editMode = !editMode;
+      updateEditModeUI();
+      if (editMode) showToast('Modalità modifica attiva: trascina gli scaffali.');
+    });
+
+    document.getElementById('snapToggle').addEventListener('change', function (e) {
+      snapEnabled = !!e.target.checked;
+    });
+
+    document.getElementById('rotateBtn').addEventListener('click', function () {
+      var s = data.shelves.find(function (x) { return x.id === selectedShelf; });
+      if (!s) {
+        showToast('Seleziona prima uno scaffale.', 'error');
+        return;
+      }
+      s.rotation = Number(s.rotation) === 90 ? 0 : 90;
+      var dims = getShelfDims(s);
+      s.x = clamp(s.x, 0, ROOM_W - dims.w);
+      s.y = clamp(s.y, 0, ROOM_L - dims.h);
+      saveData();
+      showSaveBadge('✓ Disposizione salvata');
+      showToast(s.id + ' ruotato a ' + s.rotation + '°', 'success');
+    });
+
+    document.getElementById('resetLayoutBtn').addEventListener('click', function () {
+      openConfirm('Ripristina disposizione', 'Vuoi riportare gli scaffali alle posizioni predefinite?', function () {
+        data.shelves = data.shelves.map(function (s, idx) {
+          var def = DEFAULT_SHELVES.find(function (d) { return d.id === s.id; });
+          if (def) {
+            return Object.assign({}, s, { x: def.x, y: def.y, rotation: def.rotation, side: def.side, color: def.color });
+          }
+          return migrateShelf(Object.assign({}, s, { x: undefined, y: undefined, rotation: undefined }), idx);
+        });
+        saveData();
+        showSaveBadge('✓ Disposizione ripristinata');
+        showToast('Disposizione ripristinata.', 'success');
+      });
+    });
+
+    // Add Buttons
+    document.getElementById('addShelfBtn').addEventListener('click', function () {
+      var n = 1;
+      while (data.shelves.some(function (s) { return s.id === 'S' + String(n).padStart(2, '0'); })) n++;
+      openShelfForm({ id: 'S' + String(n).padStart(2, '0'), name: 'Nuovo scaffale', length: 100, depth: 40, height: 200, shelves: 4, side: 'left', position: '', rotation: 0 }, true);
+    });
+
+    document.getElementById('addItemBtn').addEventListener('click', function () { openItemForm(null, true); });
+    document.getElementById('quickAddItemBtn').addEventListener('click', function () { openItemForm(null, true); });
+
+    document.getElementById('addBoxBtn').addEventListener('click', function () {
+      var n = 1;
+      while (data.boxes.some(function (b) { return b.code === 'C' + String(n).padStart(3, '0'); })) n++;
+      openBoxForm({ code: 'C' + String(n).padStart(3, '0'), name: 'Nuova cassetta', type: 'Cassetta', location: selectedShelf ? locCode(selectedShelf, 1) : 'S01-R01', parent: '' }, true);
+    });
+
+    // Search
+    document.getElementById('searchInput').addEventListener('input', renderItems);
+    document.getElementById('clearSearchBtn').addEventListener('click', function () {
+      document.getElementById('searchInput').value = '';
+      renderItems();
+    });
+
+    // Form Modal
+    document.getElementById('closeDlgBtn').addEventListener('click', closeFormDialog);
+    document.getElementById('cancelDlgBtn').addEventListener('click', closeFormDialog);
+    document.getElementById('dlgForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (dialogSaveFn) {
+        var ok = dialogSaveFn(new FormData(e.target));
+        if (ok !== false) closeFormDialog();
+      }
+    });
+
+    // Confirm Modal
+    document.getElementById('confirmCancelBtn').addEventListener('click', function () {
+      document.getElementById('confirmDlg').close();
+      confirmOkFn = null;
+    });
+    document.getElementById('confirmOkBtn').addEventListener('click', function () {
+      document.getElementById('confirmDlg').close();
+      if (confirmOkFn) confirmOkFn();
+      confirmOkFn = null;
+    });
+
+    // Backup Export / Import
+    document.getElementById('exportBtn').addEventListener('click', function () {
+      var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'backup-garage-inventory.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup esportato.', 'success');
+    });
+
+    document.getElementById('importBtn').addEventListener('click', function () {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(String(reader.result));
+          if (!parsed || !Array.isArray(parsed.shelves) || !Array.isArray(parsed.items) || !Array.isArray(parsed.boxes)) {
+            throw new Error('Struttura JSON non valida');
+          }
+          data = {
+            shelves: parsed.shelves.map(migrateShelf),
+            items: parsed.items,
+            boxes: parsed.boxes
+          };
+          saveData();
+          showToast('Backup importato con successo.', 'success');
+        } catch (err) {
+          showToast('File di backup non valido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    updateEditModeUI();
+    render();
+    window.addEventListener('online', function () { if (driveAccessToken && driveDirty) scheduleDriveSync(); });
+    window.addEventListener('focus', function () { if (driveAccessToken && !driveDirty) syncWithDrive(false); });
+    setInterval(function () { if (driveAccessToken && !driveDirty && document.visibilityState === 'visible') syncWithDrive(false); }, 45000);
+  });
+})();
+</script>
+</body>
+</html>
